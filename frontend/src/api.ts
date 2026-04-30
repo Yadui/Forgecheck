@@ -5,8 +5,10 @@ export interface RunResponse {
   report: RunReport;
 }
 
+const API_BASE = (import.meta.env.VITE_API_BASE_URL ?? "").replace(/\/$/, "");
+
 export async function runTests(url: string): Promise<RunResponse> {
-  const resp = await fetch("/api/run", {
+  const resp = await fetch(`${API_BASE}/api/run`, {
     method: "POST",
     headers: { "Content-Type": "application/json" },
     body: JSON.stringify({ url }),

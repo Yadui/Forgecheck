@@ -8,6 +8,8 @@ import { allTests } from "./tests";
 import type { RunReport } from "./types";
 
 const app = express();
+// Required behind Vercel/other proxies so express-rate-limit reads the real client IP.
+app.set("trust proxy", 1);
 app.use(cors({ origin: true }));
 app.use(express.json({ limit: "32kb" }));
 
@@ -77,10 +79,17 @@ app.get("/api/history/:id", (req, res) => {
   res.json(entry.report);
 });
 
-const PORT = Number(process.env.PORT ?? 9287);
-app.listen(PORT, () => {
-  // eslint-disable-next-line no-console
-  console.log(`[wrl] backend listening on http://localhost:${PORT}`);
-  // eslint-disable-next-line no-console
-  console.log(`[wrl] allowed hosts: ${ALLOWED_HOSTS.join(", ")}`);
-});
+export default app;
+export { app };
+
+// Only start a listener when run directly (local dev). On Vercel the app is
+// imported by api/index.ts and invoked per-request.
+if (require.main === module) {
+  const PORT = Number(process.env.PORT ?? 9287);
+  app.listen(PORT, () => {
+    // eslint-disable-next-line no-console
+    console.log(`[wrl] backend listening on http://localhost:${PORT}`);
+    // eslint-disable-next-line no-console
+    console.log(`[wrl] allowed hosts: ${ALLOWED_HOSTS.join(", ")}`);
+  });
+}
